@@ -1,0 +1,15 @@
+{
+"name": "gsmpro-argentina-servicio-tecnico",
+"version": "1.0.0",
+"description": "GSMPRO ARGENTINA SERVICIO TECNICO - App Android de Servicio Tecnico",
+"main": "index.html",
+"scripts": {
+"cap:add:android": "npx cap add android",
+"cap:sync": "npx cap sync android",
+"cap:open": "npx cap open android"
+},
+"dependencies": {
+"@capacitor/core": "^6.0.0",
+"@capacitor/android": "^6.0.0"
+}
+}
