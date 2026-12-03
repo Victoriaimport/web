@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GSMPRO ARGENTINA SERVICIO TECNICO</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-header {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal { position: fixed; inset: 0; background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- HEADER TIPO APP ANDROID -->
+  <header id="appHeader" class="hidden sticky top-0 z-30 glass-header border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i class="fa-solid fa-microchip text-slate-950 text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg tracking-tight text-white leading-tight truncate">
+            GSMPRO <span class="text-cyan-400">ARGENTINA</span>
+          </h1>
+          <p id="headerSubInfo" class="text-[11px] font-semibold text-slate-400 tracking-wide truncate">
+            SERVICIO TÉCNICO • NUBE
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicador de estado de sincronización y acciones rápidas -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="cloudStatusBadge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-[11px] font-medium text-slate-300">
+          <span id="cloudDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloudText">Conectando...</span>
+        </div>
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer" title="Usuarios y WhatsApp Único">
+          <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+          <span class="hidden sm:inline">Usuarios / WA</span>
+        </button>
+        <button onclick="openClientModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+          <i class="fa-solid fa-user-plus text-cyan-400"></i> Cliente
+        </button>
+        <button onclick="openOrderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-extrabold shadow-md shadow-cyan-500/20 transition cursor-pointer">
+          <i class="fa-solid fa-plus"></i> Nueva Orden
+        </button>
+        <button onclick="logoutSession()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition cursor-pointer" title="Cerrar sesión">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PANTALLA DE LOGIN (USUARIO Y CONTRASEÑA) -->
+  <section id="loginScreen" class="max-w-md mx-auto px-4 pt-8 pb-12">
+    <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+          <i class="fa-solid fa-shield-halved text-slate-950 text-2xl"></i>
+        </div>
+        <h2 class="font-extrabold text-xl text-white">GSMPRO ARGENTINA</h2>
+        <p class="text-xs font-bold uppercase tracking-wider text-cyan-400">Servicio Técnico • Acceso Android / Nube</p>
+        <p class="text-xs text-slate-400">Ingresá con tu usuario de técnico o administrador para gestionar órdenes y notificaciones de WhatsApp.</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Usuario</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="Ej: ADMIN" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm font-semibold text-white uppercase" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Contraseña</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm font-semibold text-white" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="saveProgressCheck" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+          <span>Guardar progreso y sincronizar sesión en la nube</span>
+        </label>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Ingresar al Sistema
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main id="mainAppContent" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-5">
+    <!-- KPIs DE TALLER Y PLAZOS -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-[11px] font-semibold text-slate-400">En Taller</p>
+        <p id="kpiEnTaller" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">0</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-[11px] font-semibold text-slate-400">Listos Retirar</p>
+        <p id="kpiListos" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">0</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-[11px] font-semibold text-slate-400">Saldo a Cobrar</p>
+        <p id="kpiSaldo" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-0.5">$0</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-[11px] font-semibold text-slate-400">Alertas Plazo</p>
+        <p id="kpiAlertas" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">0</p>
+      </div>
+    </section>
+
+    <!-- BUSCADOR Y FILTROS -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="renderOrders()"
+            placeholder="Buscar por #ORD, cliente, local, marca, modelo o IMEI..."
+            class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white"
+          />
+        </div>
+        <select
+          id="clientTypeFilter"
+          onchange="renderOrders()"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm font-semibold text-slate-200"
+        >
+          <option value="ALL">Todos los clientes</option>
+          <option value="GREMIO">Solo Gremio (30 días)</option>
+          <option value="CONSUMIDOR_FINAL">Consumidor Final (90 días)</option>
+        </select>
+      </div>
+
+      <!-- Chips de estado -->
+      <div id="statusChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </section>
+
+    <!-- LISTADO DE ÓRDENES -->
+    <section id="ordersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></section>
+
+    <!-- ESTADO VACÍO -->
+    <div id="emptyState" class="hidden bg-slate-900/60 border border-dashed border-slate-800 rounded-3xl p-10 text-center space-y-3">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center text-cyan-400 text-2xl">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+      </div>
+      <h3 class="font-bold text-white text-base">No hay órdenes en este filtro</h3>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+        Creá una nueva orden de reparación para clientes Gremio o Consumidor Final y notificá al instante por WhatsApp.
+      </p>
+      <button onclick="openOrderModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+        <i class="fa-solid fa-plus"></i> Crear primera orden
+      </button>
+    </div>
+
+    <!-- SECCIÓN DE CLIENTES RÁPIDOS -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+            <i class="fa-solid fa-users text-cyan-400"></i> Cartera de Clientes (Gremio y Final)
+          </h2>
+          <p class="text-xs text-slate-400">Gremio: 30 días de retiro • Consumidor Final: 90 días de retiro</p>
+        </div>
+        <button onclick="openClientModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700 transition cursor-pointer">
+          + Nuevo Cliente
+        </button>
+      </div>
+      <div id="clientsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR MÓVIL TIPO APP ANDROID -->
+  <nav id="mobileBottomNav" class="hidden sm:hidden fixed bottom-0 inset-x-0 z-30 glass-header border-t border-slate-800 px-4 py-2.5 flex items-center justify-around">
+    <button onclick="resetFilters()" class="flex flex-col items-center gap-0.5 text-cyan-400 text-[11px] font-semibold cursor-pointer">
+      <i class="fa-solid fa-list-check text-base"></i>
+      <span>Órdenes</span>
+    </button>
+    <button onclick="openSettingsModal()" class="flex flex-col items-center gap-0.5 text-slate-300 hover:text-white text-[11px] font-semibold cursor-pointer">
+      <i class="fa-solid fa-shield-halved text-base"></i>
+      <span>Usuarios/WA</span>
+    </button>
+    <button onclick="openOrderModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/25 cursor-pointer">
+      <i class="fa-solid fa-plus"></i>
+      <span>Ingresar</span>
+    </button>
+  </nav>
+
+  <!-- MODAL NUEVA / EDITAR ORDEN -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-2">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/95 sticky top-0 z-10">
+        <div>
+          <h3 id="orderModalTitle" class="font-extrabold text-base sm:text-lg text-white">Nueva Orden de Servicio</h3>
+          <p class="text-xs text-slate-400">GSMPRO ARGENTINA SERVICIO TECNICO</p>
+        </div>
+        <button onclick="closeOrderModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="orderForm" onsubmit="handleOrderSubmit(event)" class="p-5 space-y-5">
+        <input type="hidden" id="orderEditId" />
+
+        <!-- 1. CLIENTE -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-cyan-400">1. Cliente (Gremio / Final)</label>
+            <button type="button" onclick="openClientModal()" class="text-xs font-semibold text-cyan-300 hover:underline cursor-pointer">
+              + Crear cliente nuevo
+            </button>
+          </div>
+          <select id="orderClienteSelect" required onchange="onOrderClientOrEstadoChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm text-white">
+            <option value="">Seleccioná un cliente...</option>
+          </select>
+          <div id="selectedClientBadge" class="hidden p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between text-xs"></div>
+        </div>
+
+        <!-- 2. DATOS DEL EQUIPO -->
+        <div class="space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400">2. Datos del Equipo</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Marca *</label>
+              <input id="orderMarca" type="text" required placeholder="Ej: Samsung, Motorola, iPhone" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Modelo *</label>
+              <input id="orderModelo" type="text" required placeholder="Ej: A54, G84, iPhone 13" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">IMEI / Serie</label>
+              <input id="orderImei" type="text" placeholder="Opcional" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Estado de la Orden</label>
+              <select id="orderEstado" onchange="onOrderClientOrEstadoChange()" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm font-semibold text-white">
+                <option value="INGRESADO">📥 Ingresado</option>
+                <option value="EN_DIAGNOSTICO">🔍 En Diagnóstico</option>
+                <option value="ESPERANDO_REPUESTO">📦 Esperando Repuesto</option>
+                <option value="EN_REPARACION">🛠️ En Reparación</option>
+                <option value="LISTO_PARA_RETIRAR">✅ Listo para Retirar</option>
+                <option value="ENTREGADO">🤝 Entregado</option>
+                <option value="SIN_SOLUCION">⚠️ Sin Solución</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CHECKLIST FÍSICO -->
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">Checklist de Recepción Física</label>
+            <div class="flex flex-wrap gap-2" id="checklistContainer"></div>
+          </div>
+        </div>
+
+        <!-- 3. SEGURIDAD / PATRÓN SIN ERRORES -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-cyan-400">
+              3. Clave / PIN / Patrón de Desbloqueo
+            </label>
+            <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+              <button type="button" id="btnModeNone" onclick="setSecurityMode('NONE')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 cursor-pointer">Sin Clave</button>
+              <button type="button" id="btnModePin" onclick="setSecurityMode('PIN')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 cursor-pointer">PIN / Pass</button>
+              <button type="button" id="btnModePattern" onclick="setSecurityMode('PATTERN')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 cursor-pointer">Patrón</button>
+            </div>
+          </div>
+
+          <!-- Modo PIN / Contraseña -->
+          <div id="pinInputBox" class="hidden">
+            <input id="orderPinText" type="text" placeholder="Escribí el PIN o contraseña (ej: 1234 o Clave#2026)" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-500 focus:outline-none text-sm text-white" />
+          </div>
+
+          <!-- Modo Patrón Visual 3x3 con INICIO y FIN -->
+          <div id="patternBox" class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-bold text-emerald-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> INICIO
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-bold text-rose-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> FIN
+                </span>
+              </div>
+              <button type="button" onclick="clearPattern()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Limpiar Patrón
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div class="relative w-56 h-56 shrink-0 rounded-2xl bg-slate-900 border border-slate-700/90 select-none touch-none overflow-hidden" id="patternPadWrapper">
+                <svg id="patternSvg" viewBox="0 0 240 240" class="w-full h-full">
+                  <defs>
+                    <marker id="arrowCyan" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                      <path d="M0,0 L6,3 L0,6 Z" fill="#22d3ee" />
+                    </marker>
+                  </defs>
+                  <g id="patternLinesLayer"></g>
+                  <g id="patternNodesLayer"></g>
+                </svg>
+              </div>
+
+              <div class="flex-1 w-full space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                  <p class="text-slate-400 font-medium">Secuencia numérica (1 al 9):</p>
+                  <p id="patternSequenceText" class="text-sm font-extrabold text-cyan-300 mt-1">Sin patrón dibujado</p>
+                </div>
+                <div id="patternStartEndSummary" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 leading-relaxed">
+                  Trazá desde el punto inicial hasta el final. El sistema marca automáticamente <strong class="text-emerald-400">INICIO</strong> y <strong class="text-rose-400">FIN</strong> con flechas.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. FALLA, DIAGNÓSTICO Y PRESUPUESTO -->
+        <div class="space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400">4. Falla y Presupuesto</label>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Falla Reportada *</label>
+            <input id="orderFalla" type="text" required placeholder="Ej: Pantalla rota sin imagen, no carga, cuenta Google" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Diagnóstico / Observaciones Técnicas</label>
+            <textarea id="orderDiagnostico" rows="2" placeholder="Detalles técnicos, repuesto a pedir, etc." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white"></textarea>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Total ($)</label>
+              <input id="orderTotal" type="number" min="0" step="100" value="0" oninput="recalcSaldo()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm font-bold text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Seña ($)</label>
+              <input id="orderSena" type="number" min="0" step="100" value="0" oninput="recalcSaldo()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm font-bold text-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Saldo ($)</label>
+              <input id="orderSaldoDisplay" type="text" readonly value="$0" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm font-extrabold text-amber-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. CONFORMIDAD DEL CLIENTE Y PLAZO LEGAL (30d GREMIO / 90d FINAL) -->
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-cyan-400">
+              5. Conformidad y Plazo de Retiro
+            </label>
+            <span id="policyPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              90 DÍAS (CONSUMIDOR FINAL)
+            </span>
+          </div>
+
+          <p id="policyDescriptionText" class="text-xs text-slate-300 leading-relaxed bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+            Seleccioná un cliente para ver la regla de retiro: <strong>Gremio = 30 días</strong> y <strong>Consumidor Final = 90 días</strong> contados desde que el equipo figura como <strong>Listo para Retirar</strong>.
+          </p>
+
+          <label class="flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
+            <input id="orderConformidadCheck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+            <span>
+              El cliente acepta las condiciones de recepción, presupuesto y el plazo de retiro correspondiente a su categoría (<strong>30 días Gremio</strong> / <strong>90 días Consumidor Final</strong>).
+            </span>
+          </label>
+
+          <!-- Firma Táctil -->
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Firma digital del cliente (opcional)</span>
+              <button type="button" onclick="clearSignature()" class="text-xs font-semibold text-rose-400 hover:underline cursor-pointer">
+                Borrar firma
+              </button>
+            </div>
+            <canvas id="signatureCanvas" width="520" height="110" class="w-full h-24 rounded-xl bg-slate-900 border border-slate-700 touch-none cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- OPCIONES DE GUARDADO Y WHATSAPP -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-800">
+          <label class="flex items-center gap-2 text-xs font-bold text-emerald-400 cursor-pointer select-none">
+            <input id="sendWaAfterSave" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+            <span>Abrir WhatsApp al guardar para notificar</span>
+          </label>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeOrderModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" id="saveOrderBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 text-xs font-extrabold shadow-lg shadow-cyan-500/20 cursor-pointer">
+              Guardar Orden
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ADMINISTRACIÓN: USUARIOS DEL SISTEMA + WHATSAPP ÚNICO + GUÍA APK -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-2">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-900/95 sticky top-0 z-10">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg text-white">Usuarios, WhatsApp Único y APK Android</h3>
+          <p class="text-xs text-slate-400">GSMPRO ARGENTINA SERVICIO TECNICO</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-6">
+        <!-- CONFIGURACIÓN WHATSAPP ÚNICO DEL SERVICIO TÉCNICO -->
+        <div class="bg-slate-950/90 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <i class="fa-brands fa-whatsapp mr-1"></i> Número Único de WhatsApp del Servicio Técnico
+            </label>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              CANAL ÚNICO TALLER
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Este número oficial de <strong>GSMPRO ARGENTINA SERVICIO TÉCNICO</strong> identifica al taller en los avisos de reparación y se utiliza como número único de referencia/envío del servicio técnico para notificar a los clientes.
+          </p>
+          <form onsubmit="handleWorkshopPhoneSubmit(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="workshopWaInput"
+              type="tel"
+              required
+              placeholder="Ej: 5493855123456 (código país + área + número)"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:outline-none text-sm font-bold text-white"
+            />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+              Guardar Número Único
+            </button>
+          </form>
+        </div>
+
+        <!-- GESTIÓN DE USUARIOS (SOLO ADMIN / ROOT) -->
+        <div id="adminUsersSection" class="bg-slate-950/90 border border-cyan-500/30 rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                <i class="fa-solid fa-users-gear mr-1"></i> Crear y Administrar Usuarios de la App
+              </h4>
+              <p class="text-xs text-slate-400 mt-0.5">Habilitá usuarios para que otros técnicos o mostrador ingresen a la aplicación.</p>
+            </div>
+          </div>
+
+          <form id="createUserForm" onsubmit="handleCreateUserSubmit(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="newUserName" type="text" required placeholder="Usuario (ej: TECNICO1)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-500 focus:outline-none text-xs font-bold text-white uppercase" />
+            <input id="newUserPass" type="text" required placeholder="Contraseña" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-500 focus:outline-none text-xs font-bold text-white" />
+            <select id="newUserRole" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-500 focus:outline-none text-xs font-bold text-white">
+              <option value="TECNICO">Técnico / Mostrador</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+              + Crear Usuario
+            </button>
+          </form>
+
+          <div id="usersListContainer" class="space-y-2"></div>
+
+          <!-- CAMBIO DE CONTRASEÑA EXCLUSIVO DEL ADMINISTRADOR -->
+          <div class="pt-3 border-t border-slate-800 space-y-2.5">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <i class="fa-solid fa-key mr-1"></i> Cambiar Contraseña de Usuario (Solo Administrador)
+            </h5>
+            <form id="adminChangePasswordForm" onsubmit="handleAdminChangePasswordSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select id="changePassUserSelect" required class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-bold text-white"></select>
+              <input id="changePassNewInput" type="password" required placeholder="Nueva contraseña" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-bold text-white" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
+                Change Password
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div id="nonAdminUsersNotice" class="hidden bg-slate-950/80 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400">
+          Solo el usuario administrador (<strong class="text-cyan-400">ADMIN</strong>) puede crear o eliminar usuarios de acceso a la aplicación.
+        </div>
+
+        <!-- INSTALACIÓN COMO APP / APK EN ANDROID -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs text-slate-300">
+          <h4 class="font-bold text-white flex items-center gap-2">
+            <i class="fa-brands fa-android text-emerald-400 text-base"></i> Instalar como Aplicación en Android (PWA / APK)
+          </h4>
+          <p class="text-slate-400 leading-relaxed">
+            1. Abrí esta aplicación en <strong>Google Chrome</strong> en tu celular Android, tocá el menú <strong>⋮</strong> y elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            2. Si necesitás un archivo <strong>.APK</strong> firmado para distribuir a tus técnicos, podés empaquetar este código en <strong>PWABuilder</strong> o <strong>Capacitor (Android Studio)</strong> conservando el nombre <strong>GSMPRO ARGENTINA SERVICIO TECNICO</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO / EDITAR CLIENTE -->
+  <div id="clientModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-lg mx-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-4">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <h3 id="clientModalTitle" class="font-extrabold text-base text-white">Nuevo Cliente</h3>
+        <button onclick="closeClientModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="clientForm" onsubmit="handleClientSubmit(event)" class="p-5 space-y-4">
+        <input type="hidden" id="clientEditId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Categoría de Cliente *</label>
+          <select id="clientTipo" onchange="toggleLocalField()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white">
+            <option value="CONSUMIDOR_FINAL">Consumidor Final (Plazo retiro: 90 días)</option>
+            <option value="GREMIO">Gremio / Taller Técnico (Plazo retiro: 30 días)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nombre y Apellido *</label>
+          <input id="clientNombre" type="text" required placeholder="Ej: Lucas Gómez" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div id="clientLocalBox" class="hidden">
+          <label class="block text-xs font-bold text-purple-300 mb-1">Nombre del Local / Taller (Gremio)</label>
+          <input id="clientLocal" type="text" placeholder="Ej: CellFix Argentina" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">WhatsApp del Cliente (código país + área + número) *</label>
+          <input id="clientTelefono" type="tel" required placeholder="Ej: 5493855123456" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">DNI / CUIT (opcional)</label>
+          <input id="clientDoc" type="text" placeholder="Opcional" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeClientModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer">Guardar Cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VER PATRÓN AMPLIADO -->
+  <div id="patternViewModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-3xl p-5 text-center space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm text-white">Patrón de Desbloqueo</h3>
+        <button onclick="closePatternViewModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="patternViewContent" class="flex flex-col items-center gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL TICKET / COMPROBANTE -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl my-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-extrabold text-sm text-white">Comprobante de Orden</h3>
+        <button onclick="closeReceiptModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="receiptBody" class="text-xs text-slate-200 space-y-2.5"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-print mr-1"></i> Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toastBanner" class="hidden fixed bottom-20 sm:bottom-6 right-4 z-50 max-w-sm px-4 py-3 rounded-2xl bg-slate-900 border border-cyan-500/40 text-white text-xs font-semibold shadow-2xl flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-base"></i>
+    <span id="toastMessage">Listo</span>
+  </div>
+
+  <!-- LÓGICA DE NUBE (FIREBASE + FALLBACK EN MEMORIA) Y APLICACIÓN -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const ESTADOS_META = {
+      INGRESADO:          { label: 'Ingresado',          emoji: '📥', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+      EN_DIAGNOSTICO:     { label: 'En Diagnóstico',     emoji: '🔍', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' },
+      ESPERANDO_REPUESTO: { label: 'Esperando Repuesto', emoji: '📦', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      EN_REPARACION:      { label: 'En Reparación',      emoji: '🛠️', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+      LISTO_PARA_RETIRAR: { label: 'Listo para Retirar', emoji: '✅', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+      ENTREGADO:          { label: 'Entregado',          emoji: '🤝', badge: 'bg-slate-700/60 text-slate-300 border-slate-600' },
+      SIN_SOLUCION:       { label: 'Sin Solución',       emoji: '⚠️', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30' }
+    };
+
+    const CHECKLIST_ITEMS = [
+      'Enciende', 'Táctil OK', 'Pantalla sana', 'Cámaras OK',
+      'Señal / SIM', 'WiFi / BT', 'Carga OK', 'Tapa trasera'
+    ];
+
+    // Coordenadas de la grilla 3x3 (nodos 1 a 9) dentro de viewBox 240x240
+    const PATTERN_NODES = [
+      { id: 1, x: 52,  y: 52  },
+      { id: 2, x: 120, y: 52  },
+      { id: 3, x: 188, y: 52  },
+      { id: 4, x: 52,  y: 120 },
+      { id: 5, x: 120, y: 120 },
+      { id: 6, x: 188, y: 120 },
+      { id: 7, x: 52,  y: 188 },
+      { id: 8, x: 120, y: 188 },
+      { id: 9, x: 188, y: 188 }
+    ];
+
+    // Puntos intermedios automáticos cuando se salta de un extremo al opuesto
+    const JUMP_MIDDLE = {
+      '1-3': 2, '3-1': 2,
+      '4-6': 5, '6-4': 5,
+      '7-9': 8, '9-7': 8,
+      '1-7': 4, '7-1': 4,
+      '2-8': 5, '8-2': 5,
+      '3-9': 6, '9-3': 6,
+      '1-9': 5, '9-1': 5,
+      '3-7': 5, '7-3': 5
+    };
+    let clientesList = [];
+    let ordenesList = [];
+    let systemUsersList = [];
+    let workshopSettings = {
+      whatsappNumber: '5493855000000',
+      savedUserId: null,
+      saveProgressEnabled: true
+    };
+    let activeSessionUser = null;
+    let activeStatusFilter = 'ALL';
+    let securityMode = 'PATTERN';
+    let currentPattern = [];
+    let isDrawingPattern = false;
+    let isDrawingSignature = false;
+    let hasSignatureDrawn = false;
+
+    // Estado de nube
+    let cloudEnabled = false;
+    let db = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gsmpro-argentina-app';
+
+    // Datos iniciales de demostración si no hay nube o está vacía
+    function seedDemoDataIfEmpty() {
+      if (!systemUsersList.length) {
+        systemUsersList = [
+          {
+            id: 'usr-admin-root',
+            username: 'ADMIN',
+            password: 'ROOT',
+            role: 'ADMIN',
+            active: true
+          },
+          {
+            id: 'usr-tec-1',
+            username: 'TECNICO1',
+            password: '1234',
+            role: 'TECNICO',
+            active: true
+          }
+        ];
+      }
+      if (clientesList.length === 0) {
+        clientesList = [
+          {
+            id: 'cli-demo-1',
+            tipo: 'GREMIO',
+            nombre: 'Martín Herrera',
+            nombreLocal: 'TecnoSur Móviles',
+            telefono: '5493854001122',
+            documento: ''
+          },
+          {
+            id: 'cli-demo-2',
+            tipo: 'CONSUMIDOR_FINAL',
+            nombre: 'Valentina Suárez',
+            nombreLocal: '',
+            telefono: '5493854003344',
+            documento: ''
+          }
+        ];
+      }
+      if (ordenesList.length === 0) {
+        const now = Date.now();
+        ordenesList = [
+          {
+            id: 'ord-demo-1',
+            numeroOrden: 'ORD-1001',
+            clienteId: 'cli-demo-1',
+            marca: 'Samsung',
+            modelo: 'Galaxy A34',
+            imei: '358910293847561',
+            estado: 'LISTO_PARA_RETIRAR',
+            checklist: ['Enciende', 'Táctil OK', 'Carga OK'],
+            securityType: 'PATTERN',
+            securityPin: '',
+            patternSeq: [1, 2, 5, 8, 9],
+            falla: 'Cambio de módulo y pin de carga',
+            diagnostico: 'Módulo OLED colocado y probado. Carga rápida operativa.',
+            total: 48000,
+            sena: 20000,
+            saldo: 28000,
+            conformidadAceptada: true,
+            firmaDataUrl: '',
+            plazoRetiroDias: 30,
+            fechaIngreso: now - 5 * 86400000,
+            fechaListo: now - 2 * 86400000
+          },
+          {
+            id: 'ord-demo-2',
+            numeroOrden: 'ORD-1002',
+            clienteId: 'cli-demo-2',
+            marca: 'Motorola',
+            modelo: 'Moto G84',
+            imei: '',
+            estado: 'EN_DIAGNOSTICO',
+            checklist: ['Enciende', 'Cámaras OK'],
+            securityType: 'PIN',
+            securityPin: '2580',
+            patternSeq: [],
+            falla: 'No toma señal de red móvil',
+            diagnostico: 'Revisando lector SIM y antena coaxial.',
+            total: 22000,
+            sena: 0,
+            saldo: 22000,
+            conformidadAceptada: true,
+            firmaDataUrl: '',
+            plazoRetiroDias: 90,
+            fechaIngreso: now - 1 * 86400000,
+            fechaListo: null
+          }
+        ];
+      }
+    }
+
+    function setCloudIndicator(mode, label) {
+      const dot = document.getElementById('cloudDot');
+      const text = document.getElementById('cloudText');
+      text.textContent = label;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        mode === 'live' ? 'bg-emerald-400' :
+        mode === 'local' ? 'bg-cyan-400' : 'bg-amber-400 animate-pulse'
+      );
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (!currentUser) throw new Error('Sin usuario autenticado');
+
+          cloudEnabled = true;
+          setCloudIndicator('live', 'Nube Activa');
+
+          const cliRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'clientes');
+          const ordRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'ordenes');
+          const usrRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'system_users');
+          const cfgRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'workshop_config');
+
+          onSnapshot(cliRef, (snap) => {
+            clientesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderAll();
+          }, (err) => {
+            console.error('Error listeners clientes:', err);
+          });
+
+          onSnapshot(ordRef, (snap) => {
+            ordenesList = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.fechaIngreso || 0) - (a.fechaIngreso || 0));
+            renderAll();
+          }, (err) => {
+            console.error('Error listeners ordenes:', err);
+          });
+
+          onSnapshot(usrRef, (snap) => {
+            const fetchedUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const existingAdmin = fetchedUsers.find(u => String(u.username || '').toUpperCase() === 'ADMIN');
+            const defaultAdmin = { id: 'usr-admin-root', username: 'ADMIN', password: 'ROOT', role: 'ADMIN', active: true };
+            systemUsersList = existingAdmin
+              ? fetchedUsers
+              : [defaultAdmin, ...fetchedUsers];
+            renderUsersManagement();
+          }, (err) => {
+            console.error('Error listeners usuarios:', err);
+          });
+
+          onSnapshot(cfgRef, (snap) => {
+            const mainCfg = snap.docs.find(d => d.id === 'main');
+            if (mainCfg && mainCfg.exists()) {
+              workshopSettings = { ...workshopSettings, ...mainCfg.data() };
+              syncWorkshopInputs();
+              restoreSavedSessionIfAllowed();
+            }
+          }, (err) => {
+            console.error('Error listeners configuracion:', err);
+          });
+          return;
+        }
+      } catch (e) {
+        console.warn('Iniciando en modo sesión en memoria:', e.message);
+      }
+
+      cloudEnabled = false;
+      setCloudIndicator('local', 'Sesión Lista');
+      seedDemoDataIfEmpty();
+      renderAll();
+    }
+
+    function restoreSavedSessionIfAllowed() {
+      if (activeSessionUser) return;
+      if (workshopSettings.saveProgressEnabled !== false && workshopSettings.savedUserId) {
+        const found = systemUsersList.find(u => u.id === workshopSettings.savedUserId && u.active !== false);
+        if (found) {
+          activeSessionUser = found;
+          applySessionVisibility();
+        }
+      }
+    }
+
+    async function saveSystemUserRecord(userObj) {
+      if (cloudEnabled && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'system_users', userObj.id);
+        await setDoc(ref, userObj, { merge: true });
+      } else {
+        const idx = systemUsersList.findIndex(u => u.id === userObj.id);
+        if (idx >= 0) systemUsersList[idx] = userObj;
+        else systemUsersList.push(userObj);
+        renderUsersManagement();
+      }
+    }
+
+    async function saveWorkshopConfig(cfgObj) {
+      workshopSettings = { ...workshopSettings, ...cfgObj };
+      if (cloudEnabled && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'workshop_config', 'main');
+        await setDoc(ref, workshopSettings, { merge: true });
+      } else {
+        syncWorkshopInputs();
+      }
+    }
+
+    function syncWorkshopInputs() {
+      const inp = document.getElementById('workshopWaInput');
+      if (inp) inp.value = workshopSettings.whatsappNumber || '';
+      const sub = document.getElementById('headerSubInfo');
+      if (sub) {
+        const who = activeSessionUser ? `${activeSessionUser.username} (${activeSessionUser.role})` : 'SERVICIO TÉCNICO';
+        const waClean = normalizeWhatsAppPhone(workshopSettings.whatsappNumber);
+        sub.textContent = `${who}${waClean ? ` • WA ÚNICO: +${waClean}` : ' • NUBE'}`;
+      }
+    }
+
+    function applySessionVisibility() {
+      const loginEl = document.getElementById('loginScreen');
+      const headerEl = document.getElementById('appHeader');
+      const mainEl = document.getElementById('mainAppContent');
+      const navEl = document.getElementById('mobileBottomNav');
+
+      if (activeSessionUser) {
+        loginEl.classList.add('hidden');
+        headerEl.classList.remove('hidden');
+        mainEl.classList.remove('hidden');
+        navEl.classList.remove('hidden');
+        syncWorkshopInputs();
+        renderAll();
+      } else {
+        loginEl.classList.remove('hidden');
+        headerEl.classList.add('hidden');
+        mainEl.classList.add('hidden');
+        navEl.classList.add('hidden');
+      }
+    }
+
+    window.handleLoginSubmit = function(e) {
+      e.preventDefault();
+      if (!systemUsersList.length) seedDemoDataIfEmpty();
+
+      const userInput = String(document.getElementById('loginUsername').value || '').trim().toUpperCase();
+      const passInput = String(document.getElementById('loginPassword').value || '').trim();
+      const errBox = document.getElementById('loginErrorMsg');
+
+      const matchedUser = systemUsersList.find(u =>
+        String(u.username || '').toUpperCase() === userInput &&
+        String(u.password || '') === passInput &&
+        u.active !== false
+      );
+
+      if (matchedUser) {
+        activeSessionUser = matchedUser;
+        const saveProgressEnabled = document.getElementById('saveProgressCheck')?.checked !== false;
+        saveWorkshopConfig({
+          saveProgressEnabled,
+          savedUserId: saveProgressEnabled ? activeSessionUser.id : null
+        });
+        errBox.classList.add('hidden');
+        document.getElementById('loginForm').reset();
+        applySessionVisibility();
+        showToast(`Bienvenido ${activeSessionUser.username}`);
+      } else {
+        errBox.textContent = 'Usuario o contraseña incorrectos, o usuario inactivo.';
+        errBox.classList.remove('hidden');
+      }
+    };
+
+    window.logoutSession = async function() {
+      activeSessionUser = null;
+      await saveWorkshopConfig({ savedUserId: null });
+      applySessionVisibility();
+      showToast('Sesión cerrada');
+    };
+
+    window.openSettingsModal = function() {
+      syncWorkshopInputs();
+      renderUsersManagement();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+
+    window.closeSettingsModal = function() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    };
+
+    window.handleWorkshopPhoneSubmit = async function(e) {
+      e.preventDefault();
+      const raw = document.getElementById('workshopWaInput').value || '';
+      const clean = normalizeWhatsAppPhone(raw);
+      if (!clean) {
+        showToast('Ingresá un número de WhatsApp válido');
+        return;
+      }
+      await saveWorkshopConfig({ whatsappNumber: clean });
+      syncWorkshopInputs();
+      showToast(`Número único de WhatsApp guardado: +${clean}`);
+    };
+
+    function renderUsersManagement() {
+      const adminSec = document.getElementById('adminUsersSection');
+      const noticeSec = document.getElementById('nonAdminUsersNotice');
+      const listEl = document.getElementById('usersListContainer');
+      const selectEl = document.getElementById('changePassUserSelect');
+      if (!adminSec || !noticeSec || !listEl) return;
+
+      const isAdmin = activeSessionUser && String(activeSessionUser.role || '').toUpperCase() === 'ADMIN';
+      adminSec.classList.toggle('hidden', !isAdmin);
+      noticeSec.classList.toggle('hidden', isAdmin);
+      if (!isAdmin) return;
+
+      if (selectEl) {
+        const prevVal = selectEl.value;
+        selectEl.innerHTML = systemUsersList
+          .map(u => `<option value="${u.id}">${u.username} (${u.role})</option>`)
+          .join('');
+        if (prevVal && systemUsersList.some(u => u.id === prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+
+      listEl.innerHTML = systemUsersList.map(u => {
+        const isRootAdmin = String(u.username || '').toUpperCase() === 'ADMIN';
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-extrabold text-white">${u.username}</span>
+              <span class="ml-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                u.role === 'ADMIN' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-300'
+              }">${u.role}</span>
+              <span class="ml-1.5 text-[11px] ${u.active !== false ? 'text-emerald-400' : 'text-rose-400'}">
+                • ${u.active !== false ? 'Activo' : 'Suspendido'}
+              </span>
+            </div>
+            ${!isRootAdmin ? `
+              <button type="button" onclick="toggleSystemUserActive('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">
+                ${u.active !== false ? 'Suspender' : 'Activar'}
+              </button>
+            ` : `<span class="text-[10px] text-slate-500 font-semibold">Principal</span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleCreateUserSubmit = async function(e) {
+      e.preventDefault();
+      if (!activeSessionUser || String(activeSessionUser.role || '').toUpperCase() !== 'ADMIN') {
+        showToast('Solo el administrador puede crear usuarios');
+        return;
+      }
+
+      const username = String(document.getElementById('newUserName').value || '').trim().toUpperCase();
+      const password = String(document.getElementById('newUserPass').value || '').trim();
+      const role = document.getElementById('newUserRole').value || 'TECNICO';
+
+      if (!username || !password) return;
+
+      const exists = systemUsersList.find(u => String(u.username || '').toUpperCase() === username);
+      const userObj = {
+        id: exists ? exists.id : `usr-${Date.now()}`,
+        username,
+        password,
+        role,
+        active: true
+      };
+
+      await saveSystemUserRecord(userObj);
+      document.getElementById('createUserForm').reset();
+      showToast(`Usuario ${username} guardado`);
+    };
+
+    window.toggleSystemUserActive = async function(userId) {
+      const target = systemUsersList.find(u => u.id === userId);
+      if (!target || String(target.username || '').toUpperCase() === 'ADMIN') return;
+      await saveSystemUserRecord({ ...target, active: target.active === false ? true : false });
+      showToast('Estado de usuario actualizado');
+    };
+
+    window.handleAdminChangePasswordSubmit = async function(e) {
+      e.preventDefault();
+      if (!activeSessionUser || String(activeSessionUser.role || '').toUpperCase() !== 'ADMIN') {
+        showToast('Solo el administrador puede cambiar contraseñas');
+        return;
+      }
+
+      const targetId = document.getElementById('changePassUserSelect')?.value;
+      const newPassword = String(document.getElementById('changePassNewInput')?.value || '').trim();
+      if (!targetId || !newPassword) return;
+
+      const targetUser = systemUsersList.find(u => u.id === targetId);
+      if (!targetUser) return;
+
+      const updatedUser = { ...targetUser, password: newPassword };
+      await saveSystemUserRecord(updatedUser);
+      if (activeSessionUser.id === updatedUser.id) {
+        activeSessionUser = updatedUser;
+      }
+      document.getElementById('adminChangePasswordForm').reset();
+      showToast(`Contraseña actualizada para ${updatedUser.username}`);
+    };
+
+    function attachPwaManifest() {
+      const link = document.getElementById('pwaManifestLink');
+      if (!link) return;
+      const manifestData = {
+        name: 'GSMPRO ARGENTINA SERVICIO TECNICO',
+        short_name: 'GSMPRO ARG',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#090d16',
+        theme_color: '#0f172a',
+        description: 'Gestión de servicio técnico, clientes gremio y final, patrones y WhatsApp.'
+      };
+      const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+      link.href = URL.createObjectURL(blob);
+    }
+
+    async function saveClientRecord(clientObj) {
+      if (cloudEnabled && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'clientes', clientObj.id);
+        await setDoc(ref, clientObj, { merge: true });
+      } else {
+        const idx = clientesList.findIndex(c => c.id === clientObj.id);
+        if (idx >= 0) clientesList[idx] = clientObj;
+        else clientesList.unshift(clientObj);
+        renderAll();
+      }
+    }
+
+    async function saveOrderRecord(orderObj) {
+      if (cloudEnabled && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ordenes', orderObj.id);
+        await setDoc(ref, orderObj, { merge: true });
+      } else {
+        const idx = ordenesList.findIndex(o => o.id === orderObj.id);
+        if (idx >= 0) ordenesList[idx] = orderObj;
+        else ordenesList.unshift(orderObj);
+        renderAll();
+      }
+    }
+
+    // Reglas de negocio: Gremio = 30 días, Consumidor Final = 90 días
+    function getRetiroPolicyDays(tipoCliente) {
+      return tipoCliente === 'GREMIO' ? 30 : 90;
+    }
+
+    function getClientById(clienteId) {
+      return clientesList.find(c => c.id === clienteId) || {
+        id: '',
+        tipo: 'CONSUMIDOR_FINAL',
+        nombre: 'Cliente General',
+        nombreLocal: '',
+        telefono: '',
+        documento: ''
+      };
+    }
+
+    function getDeadlineInfo(order) {
+      const client = getClientById(order.clienteId);
+      const dias = Number(order.plazoRetiroDias) || getRetiroPolicyDays(client.tipo);
+      const baseTime = order.fechaListo || (order.estado === 'LISTO_PARA_RETIRAR' ? (order.fechaIngreso || Date.now()) : null);
+      if (!baseTime) {
+        return {
+          dias,
+          limitDate: null,
+          formattedLimit: null,
+          daysRemaining: null,
+          isExpired: false,
+          isSoon: false
+        };
+      }
+      const limitDate = new Date(baseTime + dias * 86400000);
+      const now = new Date();
+      const diffMs = limitDate.getTime() - now.getTime();
+      const daysRemaining = Math.ceil(diffMs / 86400000);
+      const formattedLimit = limitDate.toLocaleDateString('es-AR', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+
+      return {
+        dias,
+        limitDate,
+        formattedLimit,
+        daysRemaining,
+        isExpired: order.estado === 'LISTO_PARA_RETIRAR' && daysRemaining < 0,
+        isSoon: order.estado === 'LISTO_PARA_RETIRAR' && daysRemaining >= 0 && daysRemaining <= 5
+      };
+    }
+
+    function formatARS(amount) {
+      const num = Number(amount) || 0;
+      return new Intl.NumberFormat('es-AR', {
+        style: 'currency',
+        currency: 'ARS',
+        maximumFractionDigits: 0
+      }).format(num);
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3000);
+    }
+
+    function nextOrderNumber() {
+      const nums = ordenesList
+        .map(o => parseInt(String(o.numeroOrden || '').replace(/\D/g, ''), 10))
+        .filter(n => !isNaN(n));
+      const maxNum = nums.length ? Math.max(...nums) : 1000;
+      return `ORD-${maxNum + 1}`;
+    }
+
+    // Render de chips de filtro
+    function renderStatusChips() {
+      const container = document.getElementById('statusChips');
+      const chips = [
+        { key: 'ALL', label: 'Todas', emoji: '📋' },
+        { key: 'ALERT_PLAZO', label: 'Plazos Vencidos / Por Vencer', emoji: '⏳' },
+        ...Object.entries(ESTADOS_META).map(([key, meta]) => ({
+          key, label: meta.label, emoji: meta.emoji
+        }))
+      ];
+
+      container.innerHTML = chips.map(ch => {
+        const active = activeStatusFilter === ch.key;
+        return `
+          <button
+            type="button"
+            onclick="setStatusFilter('${ch.key}')"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              active
+                ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-sm'
+                : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700'
+            }"
+          >
+            <span>${ch.emoji}</span>
+            <span>${ch.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.setStatusFilter = function(key) {
+      activeStatusFilter = key;
+      renderStatusChips();
+      renderOrders();
+    };
+
+    window.resetFilters = function() {
+      activeStatusFilter = 'ALL';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clientTypeFilter').value = 'ALL';
+      renderStatusChips();
+      renderOrders();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Dibujar SVG del patrón (reutilizable para formulario, tarjeta y modal ampliado)
+    function buildPatternSvgMarkup(seq = [], sizePx = 120) {
+      const nodes = Array.isArray(seq) ? seq : [];
+      const firstId = nodes[0];
+      const lastId = nodes.length > 1 ? nodes[nodes.length - 1] : null;
+
+      let linesHtml = '';
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const a = PATTERN_NODES.find(n => n.id === nodes[i]);
+        const b = PATTERN_NODES.find(n => n.id === nodes[i + 1]);
+        if (a && b) {
+          linesHtml += `
+            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+                  stroke="#22d3ee" stroke-width="5" stroke-linecap="round"
+                  marker-end="url(#arrowCyan)" />
+          `;
+        }
+      }
+
+      const nodesHtml = PATTERN_NODES.map(n => {
+        const idx = nodes.indexOf(n.id);
+        const isSelected = idx !== -1;
+        const isStart = n.id === firstId;
+        const isEnd = lastId !== null && n.id === lastId;
+
+        let fill = '#1e293b';
+        let stroke = '#475569';
+        let labelBadge = '';
+
+        if (isStart) {
+          fill = '#10b981';
+          stroke = '#6ee7b7';
+          labelBadge = `<text x="${n.x}" y="${n.y - 22}" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">INICIO</text>`;
+        } else if (isEnd) {
+          fill = '#f43f5e';
+          stroke = '#fda4af';
+          labelBadge = `<text x="${n.x}" y="${n.y + 31}" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="800">FIN</text>`;
+        } else if (isSelected) {
+          fill = '#06b6d4';
+          stroke = '#67e8f9';
+        }
+
+        return `
+          ${labelBadge}
+          <circle cx="${n.x}" cy="${n.y}" r="${isSelected ? 15 : 12}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${isSelected ? '#090d16' : '#94a3b8'}" font-size="11" font-weight="800">${n.id}</text>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 240 240" width="${sizePx}" height="${sizePx}" class="rounded-xl bg-slate-950 border border-slate-800">
+          <defs>
+            <marker id="arrowPat" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#22d3ee" />
+            </marker>
+          </defs>
+          ${linesHtml.replace(/url\(#arrowCyan\)/g, 'url(#arrowPat)')}
+          ${nodesHtml}
+        </svg>
+      `;
+    }
+
+    // KPIs y render general
+    function renderKPIs() {
+      const enTaller = ordenesList.filter(o => !['ENTREGADO', 'SIN_SOLUCION'].includes(o.estado)).length;
+      const listos = ordenesList.filter(o => o.estado === 'LISTO_PARA_RETIRAR').length;
+      const saldoTotal = ordenesList
+        .filter(o => o.estado !== 'ENTREGADO')
+        .reduce((acc, o) => acc + (Number(o.saldo) || 0), 0);
+      const alertas = ordenesList.filter(o => {
+        const dl = getDeadlineInfo(o);
+        return dl.isExpired || dl.isSoon;
+      }).length;
+
+      document.getElementById('kpiEnTaller').textContent = enTaller;
+      document.getElementById('kpiListos').textContent = listos;
+      document.getElementById('kpiSaldo').textContent = formatARS(saldoTotal);
+      document.getElementById('kpiAlertas').textContent = alertas;
+    }
+
+    function renderClients() {
+      const container = document.getElementById('clientsList');
+      if (!clientesList.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-full">Todavía no cargaste clientes.</p>`;
+        return;
+      }
+
+      container.innerHTML = clientesList.map(c => {
+        const esGremio = c.tipo === 'GREMIO';
+        return `
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                  esGremio
+                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                    : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                }">
+                  ${esGremio ? 'GREMIO • 30d' : 'FINAL • 90d'}
+                </span>
+                <p class="font-bold text-xs text-white truncate">${c.nombre}</p>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">
+                ${c.nombreLocal ? `<strong class="text-slate-300">${c.nombreLocal}</strong> • ` : ''}${c.telefono}
+              </p>
+            </div>
+            <button onclick="openClientModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 shrink-0 cursor-pointer">
+              Editar
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOrders() {
+      const grid = document.getElementById('ordersGrid');
+      const empty = document.getElementById('emptyState');
+      const queryText = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const clientFilter = document.getElementById('clientTypeFilter').value;
+
+      const filtered = ordenesList.filter(o => {
+        const client = getClientById(o.clienteId);
+        if (clientFilter !== 'ALL' && client.tipo !== clientFilter) return false;
+
+        if (activeStatusFilter === 'ALERT_PLAZO') {
+          const dl = getDeadlineInfo(o);
+          if (!dl.isExpired && !dl.isSoon) return false;
+        } else if (activeStatusFilter !== 'ALL' && o.estado !== activeStatusFilter) {
+          return false;
+        }
+
+        if (!queryText) return true;
+        const haystack = [
+          o.numeroOrden, o.marca, o.modelo, o.imei, o.falla,
+          client.nombre, client.nombreLocal, client.telefono
+        ].filter(Boolean).join(' ').toLowerCase();
+        return haystack.includes(queryText);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(o => {
+        const client = getClientById(o.clienteId);
+        const esGremio = client.tipo === 'GREMIO';
+        const meta = ESTADOS_META[o.estado] || ESTADOS_META.INGRESADO;
+        const dl = getDeadlineInfo(o);
+
+        let securityBadge = `<span class="text-slate-400">Sin clave</span>`;
+        let patternButtonHtml = '';
+        if (o.securityType === 'PIN' && o.securityPin) {
+          securityBadge = `<span class="font-bold text-amber-300">PIN/Pass: ${o.securityPin}</span>`;
+        } else if (o.securityType === 'PATTERN' && Array.isArray(o.patternSeq) && o.patternSeq.length > 0) {
+          const startNode = o.patternSeq[0];
+          const endNode = o.patternSeq[o.patternSeq.length - 1];
+          securityBadge = `<span class="font-bold text-cyan-300">Patrón (${o.patternSeq.join('→')}) • Inicio ${startNode} / Fin ${endNode}</span>`;
+          patternButtonHtml = `
+            <button onclick="openPatternViewModal('${o.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold cursor-pointer">
+              <i class="fa-solid fa-draw-polygon mr-1"></i> Ver Patrón
+            </button>
+          `;
+        }
+
+        let plazoBanner = `
+          <div class="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/90 flex items-center justify-between text-[11px] text-slate-300">
+            <span>Plazo retiro (${esGremio ? 'Gremio: 30 días' : 'Final: 90 días'})</span>
+            <span class="font-bold text-slate-400">Corre al marcar Listo</span>
+          </div>
+        `;
+
+        if (o.estado === 'LISTO_PARA_RETIRAR' && dl.formattedLimit) {
+          if (dl.isExpired) {
+            plazoBanner = `
+              <div class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-between text-[11px] text-rose-200 font-bold">
+                <span>⚠️ Plazo vencido (${dl.dias}d ${esGremio ? 'Gremio' : 'Final'})</span>
+                <span>Venció ${dl.formattedLimit}</span>
+              </div>
+            `;
+          } else if (dl.isSoon) {
+            plazoBanner = `
+              <div class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between text-[11px] text-amber-200 font-bold">
+                <span>⏳ Quedan ${dl.daysRemaining} día(s) (${dl.dias}d)</span>
+                <span>Hasta ${dl.formattedLimit}</span>
+              </div>
+            `;
+          } else {
+            plazoBanner = `
+              <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-[11px] text-emerald-200">
+                <span class="font-semibold">Límite retiro (${dl.dias}d ${esGremio ? 'Gremio' : 'Final'}):</span>
+                <span class="font-extrabold">${dl.formattedLimit} (${dl.daysRemaining}d)</span>
+              </div>
+            `;
+          }
+        }
+
+        const estadoOptions = Object.entries(ESTADOS_META).map(([k, v]) =>
+          `<option value="${k}" ${o.estado === k ? 'selected' : ''}>${v.emoji} ${v.label}</option>`
+        ).join('');
+
+        return `
+          <article class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 space-y-3 shadow-lg">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-xs text-cyan-400">#${o.numeroOrden}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                    esGremio
+                      ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                      : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                  }">
+                    ${esGremio ? 'GREMIO (30d)' : 'CONSUMIDOR FINAL (90d)'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${meta.badge}">
+                    ${meta.emoji} ${meta.label}
+                  </span>
+                </div>
+                <h3 class="font-extrabold text-base text-white mt-1">${o.marca} ${o.modelo}</h3>
+                <p class="text-xs text-slate-300">
+                  ${client.nombre}${client.nombreLocal ? ` <span class="text-purple-300 font-semibold">(${client.nombreLocal})</span>` : ''}
+                  <span class="text-slate-500">• ${client.telefono}</span>
+                </p>
+              </div>
+
+              <button onclick="openOrderModal('${o.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 shrink-0 cursor-pointer">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+            </div>
+
+            <div class="text-xs text-slate-300 bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5 space-y-1">
+              <p><strong class="text-slate-400">Falla:</strong> ${o.falla}</p>
+              ${o.diagnostico ? `<p><strong class="text-slate-400">Diagnóstico:</strong> ${o.diagnostico}</p>` : ''}
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span>${securityBadge}</span>
+                ${patternButtonHtml}
+              </div>
+            </div>
+
+            ${plazoBanner}
+
+            <!-- Importes -->
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/60 rounded-xl p-2 border border-slate-800/70">
+              <div>
+                <p class="text-[10px] text-slate-400">Total</p>
+                <p class="text-xs font-extrabold text-white">${formatARS(o.total)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">Seña</p>
+                <p class="text-xs font-bold text-emerald-400">${formatARS(o.sena)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">Saldo</p>
+                <p class="text-xs font-extrabold text-amber-400">${formatARS(o.saldo)}</p>
+              </div>
+            </div>
+
+            <!-- Cambio rápido de estado + acciones -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <select onchange="quickChangeOrderStatus('${o.id}', this.value)" class="flex-1 min-w-[150px] px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:border-cyan-500 focus:outline-none">
+                ${estadoOptions}
+              </select>
+
+              <button onclick="openReceiptModal('${o.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer" title="Ver Ticket">
+                <i class="fa-solid fa-receipt"></i>
+              </button>
+
+              <button onclick="sendOrderWhatsApp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-md shadow-emerald-500/15 cursor-pointer">
+                <i class="fa-brands fa-whatsapp mr-1 text-sm"></i> WhatsApp
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderStatusChips();
+      renderOrders();
+      renderClients();
+      populateClientSelect();
+    }
+
+    // Cambio rápido de estado desde tarjeta
+    window.quickChangeOrderStatus = async function(orderId, newStatus) {
+      const order = ordenesList.find(o => o.id === orderId);
+      if (!order) return;
+      const client = getClientById(order.clienteId);
+      const updated = {
+        ...order,
+        estado: newStatus,
+        plazoRetiroDias: order.plazoRetiroDias || getRetiroPolicyDays(client.tipo),
+        fechaListo: newStatus === 'LISTO_PARA_RETIRAR'
+          ? (order.fechaListo || Date.now())
+          : order.fechaListo
+      };
+      await saveOrderRecord(updated);
+      showToast(`Estado actualizado a ${ESTADOS_META[newStatus]?.label || newStatus}`);
+    };
+
+    // Selector de clientes en modal de orden
+    function populateClientSelect(selectedId = '') {
+      const sel = document.getElementById('orderClienteSelect');
+      if (!sel) return;
+      const currentVal = selectedId || sel.value;
+      sel.innerHTML = `<option value="">Seleccioná un cliente...</option>` + clientesList.map(c => {
+        const tag = c.tipo === 'GREMIO' ? 'GREMIO • 30d' : 'FINAL • 90d';
+        const localPart = c.nombreLocal ? ` [${c.nombreLocal}]` : '';
+        return `<option value="${c.id}" ${c.id === currentVal ? 'selected' : ''}>${c.nombre}${localPart} (${tag})</option>`;
+      }).join('');
+      onOrderClientOrEstadoChange();
+    }
+
+    window.onOrderClientOrEstadoChange = function() {
+      const sel = document.getElementById('orderClienteSelect');
+      const badge = document.getElementById('selectedClientBadge');
+      const pill = document.getElementById('policyPill');
+      const desc = document.getElementById('policyDescriptionText');
+      const client = clientesList.find(c => c.id === sel.value);
+
+      if (!client) {
+        badge.classList.add('hidden');
+        pill.textContent = '30d GREMIO / 90d FINAL';
+        desc.innerHTML = 'Seleccioná un cliente para ver la regla de retiro: <strong>Gremio = 30 días</strong> y <strong>Consumidor Final = 90 días</strong> contados desde que el equipo figura como <strong>Listo para Retirar</strong>.';
+        return;
+      }
+
+      const esGremio = client.tipo === 'GREMIO';
+      const dias = getRetiroPolicyDays(client.tipo);
+
+      badge.classList.remove('hidden');
+      badge.innerHTML = `
+        <div>
+          <span class="font-extrabold ${esGremio ? 'text-purple-300' : 'text-cyan-300'}">${esGremio ? 'GREMIO' : 'CONSUMIDOR FINAL'}</span>
+          <span class="text-slate-300 ml-1.5">${client.nombre}${client.nombreLocal ? ` (${client.nombreLocal})` : ''}</span>
+        </div>
+        <span class="font-bold text-slate-400">${client.telefono}</span>
+      `;
+
+      pill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${
+        esGremio
+          ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+      }`;
+      pill.textContent = esGremio ? 'PLAZO: 30 DÍAS (GREMIO)' : 'PLAZO: 90 DÍAS (CONSUMIDOR FINAL)';
+
+      desc.innerHTML = esGremio
+        ? `Conformidad <strong>GREMIO</strong>: El cliente/taller dispone de un plazo máximo de <strong>30 días corridos</strong> para retirar el equipo desde el momento en que es notificado como <strong>Listo para Retirar</strong>.`
+        : `Conformidad <strong>CONSUMIDOR FINAL</strong>: El cliente dispone de un plazo máximo de <strong>90 días corridos</strong> para retirar el equipo desde el momento en que es notificado como <strong>Listo para Retirar</strong>.`;
+    };
+
+    // Checklist físico
+    function renderChecklist(selectedItems = []) {
+      const wrap = document.getElementById('checklistContainer');
+      wrap.innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = selectedItems.includes(item);
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950 border ${
+            checked ? 'border-cyan-500 text-cyan-300' : 'border-slate-800 text-slate-300'
+          } text-xs font-medium cursor-pointer select-none">
+            <input type="checkbox" name="checklistItem" value="${item}" ${checked ? 'checked' : ''} class="accent-cyan-500 rounded cursor-pointer" />
+            <span>${item}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // Seguridad / Patrón 3x3
+    window.setSecurityMode = function(mode) {
+      securityMode = mode;
+      const bNone = document.getElementById('btnModeNone');
+      const bPin = document.getElementById('btnModePin');
+      const bPat = document.getElementById('btnModePattern');
+      const pinBox = document.getElementById('pinInputBox');
+      const patBox = document.getElementById('patternBox');
+
+      const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 cursor-pointer';
+      const idleCls = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer';
+
+      bNone.className = mode === 'NONE' ? activeCls : idleCls;
+      bPin.className = mode === 'PIN' ? activeCls : idleCls;
+      bPat.className = mode === 'PATTERN' ? activeCls : idleCls;
+
+      pinBox.classList.toggle('hidden', mode !== 'PIN');
+      patBox.classList.toggle('hidden', mode !== 'PATTERN');
+      if (mode === 'PATTERN') drawInteractivePattern();
+    };
+
+    window.clearPattern = function() {
+      currentPattern = [];
+      drawInteractivePattern();
+    };
+
+    function addPatternNode(nodeId) {
+      if (!nodeId || currentPattern.includes(nodeId)) return;
+      if (currentPattern.length > 0) {
+        const prevId = currentPattern[currentPattern.length - 1];
+        const midId = JUMP_MIDDLE[`${prevId}-${nodeId}`];
+        if (midId && !currentPattern.includes(midId)) {
+          currentPattern.push(midId);
+        }
+      }
+      currentPattern.push(nodeId);
+      drawInteractivePattern();
+    }
+
+    function drawInteractivePattern() {
+      const linesLayer = document.getElementById('patternLinesLayer');
+      const nodesLayer = document.getElementById('patternNodesLayer');
+      const seqText = document.getElementById('patternSequenceText');
+      const summaryBox = document.getElementById('patternStartEndSummary');
+      if (!linesLayer || !nodesLayer) return;
+
+      const firstId = currentPattern[0];
+      const lastId = currentPattern.length > 1 ? currentPattern[currentPattern.length - 1] : null;
+
+      let lines = '';
+      for (let i = 0; i < currentPattern.length - 1; i++) {
+        const a = PATTERN_NODES.find(n => n.id === currentPattern[i]);
+        const b = PATTERN_NODES.find(n => n.id === currentPattern[i + 1]);
+        if (a && b) {
+          lines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowCyan)" />`;
+        }
+      }
+      linesLayer.innerHTML = lines;
+
+      nodesLayer.innerHTML = PATTERN_NODES.map(n => {
+        const idx = currentPattern.indexOf(n.id);
+        const active = idx !== -1;
+        const isStart = n.id === firstId;
+        const isEnd = lastId !== null && n.id === lastId;
+
+        let fill = '#1e293b';
+        let stroke = '#475569';
+        let tag = '';
+
+        if (isStart) {
+          fill = '#10b981';
+          stroke = '#6ee7b7';
+          tag = `<text x="${n.x}" y="${n.y - 22}" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">INICIO</text>`;
+        } else if (isEnd) {
+          fill = '#f43f5e';
+          stroke = '#fda4af';
+          tag = `<text x="${n.x}" y="${n.y + 32}" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="800">FIN</text>`;
+        } else if (active) {
+          fill = '#06b6d4';
+          stroke = '#67e8f9';
+        }
+
+        return `
+          ${tag}
+          <circle cx="${n.x}" cy="${n.y}" r="${active ? 16 : 13}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${active ? '#090d16' : '#cbd5e1'}" font-size="11" font-weight="800">${n.id}</text>
+        `;
+      }).join('');
+
+      if (!currentPattern.length) {
+        seqText.textContent = 'Sin patrón dibujado';
+        summaryBox.innerHTML = 'Trazá desde el punto inicial hasta el final. El sistema marca automáticamente <strong class="text-emerald-400">INICIO</strong> y <strong class="text-rose-400">FIN</strong> con flechas.';
+      } else {
+        seqText.textContent = currentPattern.join(' → ');
+        const endLabel = lastId !== null ? `<strong class="text-rose-400">FIN en punto ${lastId}</strong>` : '<span class="text-slate-400">falta completar al menos 2 puntos</span>';
+        summaryBox.innerHTML = `<strong class="text-emerald-400">INICIO en punto ${firstId}</strong> • ${endLabel} (${currentPattern.length} puntos).`;
+      }
+    }
+
+    function getNodeFromPointer(clientX, clientY) {
+      const svg = document.getElementById('patternSvg');
+      if (!svg) return null;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const vx = ((clientX - rect.left) / rect.width) * 240;
+      const vy = ((clientY - rect.top) / rect.height) * 240;
+      for (const n of PATTERN_NODES) {
+        const dist = Math.hypot(vx - n.x, vy - n.y);
+        if (dist <= 26) return n.id;
+      }
+      return null;
+    }
+
+    function bindPatternEvents() {
+      const svg = document.getElementById('patternSvg');
+      if (!svg) return;
+
+      const startAt = (x, y) => {
+        isDrawingPattern = true;
+        currentPattern = [];
+        const node = getNodeFromPointer(x, y);
+        if (node) addPatternNode(node);
+        else drawInteractivePattern();
+      };
+
+      const moveAt = (x, y) => {
+        if (!isDrawingPattern) return;
+        const node = getNodeFromPointer(x, y);
+        if (node) addPatternNode(node);
+      };
+
+      const stopAt = () => {
+        isDrawingPattern = false;
+      };
+
+      svg.addEventListener('mousedown', (e) => startAt(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveAt(e.clientX, e.clientY));
+      window.addEventListener('mouseup', stopAt);
+
+      svg.addEventListener('touchstart', (e) => {
+        if (e.touches.length) {
+          e.preventDefault();
+          startAt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      svg.addEventListener('touchmove', (e) => {
+        if (e.touches.length) {
+          e.preventDefault();
+          moveAt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      svg.addEventListener('touchend', stopAt);
+    }
+
+    // Firma digital en canvas
+    function bindSignatureCanvas() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+
+      const getPos = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
+        };
+      };
+
+      const down = (x, y) => {
+        isDrawingSignature = true;
+        hasSignatureDrawn = true;
+        const p = getPos(x, y);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = (x, y) => {
+        if (!isDrawingSignature) return;
+        const p = getPos(x, y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const up = () => { isDrawingSignature = false; };
+
+      canvas.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+      canvas.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', up);
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length) {
+          e.preventDefault();
+          down(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length) {
+          e.preventDefault();
+          move(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', up);
+    }
+
+    window.clearSignature = function() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignatureDrawn = false;
+    };
+
+    function loadSignatureIntoCanvas(dataUrl) {
+      window.clearSignature();
+      if (!dataUrl) return;
+      const canvas = document.getElementById('signatureCanvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        hasSignatureDrawn = true;
+      };
+      img.src = dataUrl;
+    }
+
+    window.recalcSaldo = function() {
+      const total = Number(document.getElementById('orderTotal').value) || 0;
+      const sena = Number(document.getElementById('orderSena').value) || 0;
+      const saldo = Math.max(0, total - sena);
+      document.getElementById('orderSaldoDisplay').value = formatARS(saldo);
+    };
+
+    // Modales de Orden
+    window.openOrderModal = function(orderId = null) {
+      populateClientSelect();
+      const modal = document.getElementById('orderModal');
+      const title = document.getElementById('orderModalTitle');
+      const form = document.getElementById('orderForm');
+      form.reset();
+      currentPattern = [];
+      window.clearSignature();
+
+      if (orderId) {
+        const o = ordenesList.find(item => item.id === orderId);
+        if (!o) return;
+        title.textContent = `Editar Orden #${o.numeroOrden}`;
+        document.getElementById('orderEditId').value = o.id;
+        populateClientSelect(o.clienteId);
+        document.getElementById('orderMarca').value = o.marca || '';
+        document.getElementById('orderModelo').value = o.modelo || '';
+        document.getElementById('orderImei').value = o.imei || '';
+        document.getElementById('orderEstado').value = o.estado || 'INGRESADO';
+        document.getElementById('orderFalla').value = o.falla || '';
+        document.getElementById('orderDiagnostico').value = o.diagnostico || '';
+        document.getElementById('orderTotal').value = o.total || 0;
+        document.getElementById('orderSena').value = o.sena || 0;
+        document.getElementById('orderConformidadCheck').checked = o.conformidadAceptada !== false;
+        renderChecklist(o.checklist || []);
+
+        const sType = o.securityType || 'NONE';
+        setSecurityMode(sType);
+        document.getElementById('orderPinText').value = o.securityPin || '';
+        currentPattern = Array.isArray(o.patternSeq) ? [...o.patternSeq] : [];
+        drawInteractivePattern();
+        loadSignatureIntoCanvas(o.firmaDataUrl || '');
+      } else {
+        title.textContent = 'Nueva Orden de Servicio';
+        document.getElementById('orderEditId').value = '';
+        if (clientesList.length > 0) {
+          populateClientSelect(clientesList[0].id);
+        }
+        renderChecklist([]);
+        setSecurityMode('PATTERN');
+        drawInteractivePattern();
+      }
+
+      onOrderClientOrEstadoChange();
+      window.recalcSaldo();
+      modal.classList.remove('hidden');
+    };
+
+    window.closeOrderModal = function() {
+      document.getElementById('orderModal').classList.add('hidden');
+    };
+
+    window.handleOrderSubmit = async function(e) {
+      e.preventDefault();
+      const clienteId = document.getElementById('orderClienteSelect').value;
+      if (!clienteId) {
+        showToast('Seleccioná un cliente antes de guardar');
+        return;
+      }
+
+      const client = getClientById(clienteId);
+      const editId = document.getElementById('orderEditId').value;
+      const existing = editId ? ordenesList.find(o => o.id === editId) : null;
+      const estado = document.getElementById('orderEstado').value;
+      const total = Number(document.getElementById('orderTotal').value) || 0;
+      const sena = Number(document.getElementById('orderSena').value) || 0;
+      const saldo = Math.max(0, total - sena);
+      const checklist = Array.from(document.querySelectorAll('input[name="checklistItem"]:checked')).map(el => el.value);
+
+      const sigCanvas = document.getElementById('signatureCanvas');
+      const firmaDataUrl = hasSignatureDrawn ? sigCanvas.toDataURL('image/png') : (existing?.firmaDataUrl || '');
+
+      const orderObj = {
+        id: existing ? existing.id : `ord-${Date.now()}`,
+        numeroOrden: existing ? existing.numeroOrden : nextOrderNumber(),
+        clienteId,
+        tipoCliente: client.tipo,
+        marca: document.getElementById('orderMarca').value.trim(),
+        modelo: document.getElementById('orderModelo').value.trim(),
+        imei: document.getElementById('orderImei').value.trim(),
+        estado,
+        checklist,
+        securityType: securityMode,
+        securityPin: securityMode === 'PIN' ? document.getElementById('orderPinText').value.trim() : '',
+        patternSeq: securityMode === 'PATTERN' ? [...currentPattern] : [],
+        falla: document.getElementById('orderFalla').value.trim(),
+        diagnostico: document.getElementById('orderDiagnostico').value.trim(),
+        total,
+        sena,
+        saldo,
+        conformidadAceptada: document.getElementById('orderConformidadCheck').checked,
+        firmaDataUrl,
+        plazoRetiroDias: existing?.plazoRetiroDias || getRetiroPolicyDays(client.tipo),
+        fechaIngreso: existing?.fechaIngreso || Date.now(),
+        fechaListo: estado === 'LISTO_PARA_RETIRAR'
+          ? (existing?.fechaListo || Date.now())
+          : (existing?.fechaListo || null)
+      };
+
+      await saveOrderRecord(orderObj);
+      const shouldSendWa = document.getElementById('sendWaAfterSave').checked;
+      closeOrderModal();
+      showToast(`Orden #${orderObj.numeroOrden} guardada`);
+
+      if (shouldSendWa) {
+        window.sendOrderWhatsApp(orderObj.id);
+      }
+    };
+
+    // Modales de Cliente
+    window.openClientModal = function(clientId = null) {
+      const modal = document.getElementById('clientModal');
+      const form = document.getElementById('clientForm');
+      form.reset();
+      document.getElementById('clientEditId').value = '';
+      document.getElementById('clientModalTitle').textContent = 'Nuevo Cliente';
+
+      if (clientId) {
+        const c = clientesList.find(item => item.id === clientId);
+        if (c) {
+          document.getElementById('clientModalTitle').textContent = 'Editar Cliente';
+          document.getElementById('clientEditId').value = c.id;
+          document.getElementById('clientTipo').value = c.tipo || 'CONSUMIDOR_FINAL';
+          document.getElementById('clientNombre').value = c.nombre || '';
+          document.getElementById('clientLocal').value = c.nombreLocal || '';
+          document.getElementById('clientTelefono').value = c.telefono || '';
+          document.getElementById('clientDoc').value = c.documento || '';
+        }
+      }
+
+      window.toggleLocalField();
+      modal.classList.remove('hidden');
+    };
+
+    window.closeClientModal = function() {
+      document.getElementById('clientModal').classList.add('hidden');
+    };
+
+    window.toggleLocalField = function() {
+      const tipo = document.getElementById('clientTipo').value;
+      document.getElementById('clientLocalBox').classList.toggle('hidden', tipo !== 'GREMIO');
+    };
+
+    window.handleClientSubmit = async function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('clientEditId').value;
+      const clientObj = {
+        id: editId || `cli-${Date.now()}`,
+        tipo: document.getElementById('clientTipo').value,
+        nombre: document.getElementById('clientNombre').value.trim(),
+        nombreLocal: document.getElementById('clientTipo').value === 'GREMIO'
+          ? document.getElementById('clientLocal').value.trim()
+          : '',
+        telefono: document.getElementById('clientTelefono').value.trim(),
+        documento: document.getElementById('clientDoc').value.trim()
+      };
+
+      await saveClientRecord(clientObj);
+      closeClientModal();
+      populateClientSelect(clientObj.id);
+      showToast('Cliente guardado correctamente');
+    };
+
+    // Modal Patrón ampliado
+    window.openPatternViewModal = function(orderId) {
+      const o = ordenesList.find(item => item.id === orderId);
+      if (!o || !Array.isArray(o.patternSeq) || !o.patternSeq.length) return;
+      const startNode = o.patternSeq[0];
+      const endNode = o.patternSeq[o.patternSeq.length - 1];
+      document.getElementById('patternViewContent').innerHTML = `
+        <p class="text-xs text-slate-400">#${o.numeroOrden} • ${o.marca} ${o.modelo}</p>
+        ${buildPatternSvgMarkup(o.patternSeq, 220)}
+        <div class="text-xs space-y-1">
+          <p class="font-extrabold text-cyan-300">Secuencia: ${o.patternSeq.join(' → ')}</p>
+          <p class="text-slate-300"><strong class="text-emerald-400">INICIO:</strong> Punto ${startNode} • <strong class="text-rose-400">FIN:</strong> Punto ${endNode}</p>
+        </div>
+      `;
+      document.getElementById('patternViewModal').classList.remove('hidden');
+    };
+
+    window.closePatternViewModal = function() {
+      document.getElementById('patternViewModal').classList.add('hidden');
+    };
+
+    // Modal Comprobante / Ticket
+    window.openReceiptModal = function(orderId) {
+      const o = ordenesList.find(item => item.id === orderId);
+      if (!o) return;
+      const c = getClientById(o.clienteId);
+      const esGremio = c.tipo === 'GREMIO';
+      const meta = ESTADOS_META[o.estado] || ESTADOS_META.INGRESADO;
+      const dl = getDeadlineInfo(o);
+
+      let patternSection = '';
+      if (o.securityType === 'PATTERN' && Array.isArray(o.patternSeq) && o.patternSeq.length) {
+        patternSection = `
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-cyan-300">Patrón: ${o.patternSeq.join(' → ')}</p>
+              <p class="text-[11px] text-slate-400">Inicio: ${o.patternSeq[0]} • Fin: ${o.patternSeq[o.patternSeq.length - 1]}</p>
+            </div>
+            ${buildPatternSvgMarkup(o.patternSeq, 90)}
+          </div>
+        `;
+      } else if (o.securityType === 'PIN' && o.securityPin) {
+        patternSection = `<p class="pt-2 border-t border-slate-800"><strong>PIN / Clave:</strong> ${o.securityPin}</p>`;
+      }
+
+      const signatureSection = o.firmaDataUrl
+        ? `<div class="pt-2 border-t border-slate-800">
+             <p class="text-[11px] text-slate-400 mb-1">Firma de conformidad del cliente:</p>
+             <img src="${o.firmaDataUrl}" alt="Firma del cliente" class="h-16 rounded-lg bg-slate-950 border border-slate-800 p-1" />
+           </div>`
+        : '';
+
+      document.getElementById('receiptBody').innerHTML = `
+        <div class="text-center border-b border-slate-800 pb-3">
+          <h4 class="font-extrabold text-base text-white tracking-wide">GSMPRO ARGENTINA</h4>
+          <p class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">Servicio Técnico Especializado</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Orden de Taller #${o.numeroOrden}</p>
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+            esGremio
+              ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+              : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+          }">
+            ${esGremio ? 'CLIENTE GREMIO • PLAZO 30 DÍAS' : 'CONSUMIDOR FINAL • PLAZO 90 DÍAS'}
+          </span>
+        </div>
+
+        <div class="space-y-1">
+          <p><strong>Cliente:</strong> ${c.nombre}${c.nombreLocal ? ` (${c.nombreLocal})` : ''}</p>
+          <p><strong>Teléfono:</strong> ${c.telefono}</p>
+          <p><strong>Equipo:</strong> ${o.marca} ${o.modelo}${o.imei ? ` • IMEI: ${o.imei}` : ''}</p>
+          <p><strong>Estado:</strong> ${meta.emoji} ${meta.label}</p>
+          <p><strong>Falla:</strong> ${o.falla}</p>
+          ${o.diagnostico ? `<p><strong>Diagnóstico:</strong> ${o.diagnostico}</p>` : ''}
+        </div>
+
+        ${patternSection}
+
+        <div class="pt-2 border-t border-slate-800 grid grid-cols-3 gap-2 text-center bg-slate-950/70 p-2 rounded-xl">
+          <div><span class="text-[10px] text-slate-400 block">Total</span><strong>${formatARS(o.total)}</strong></div>
+          <div><span class="text-[10px] text-slate-400 block">Seña</span><strong class="text-emerald-400">${formatARS(o.sena)}</strong></div>
+          <div><span class="text-[10px] text-slate-400 block">Saldo</span><strong class="text-amber-400">${formatARS(o.saldo)}</strong></div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+          <p><strong>Plazo de retiro:</strong> ${dl.dias} días corridos (${esGremio ? 'Gremio' : 'Consumidor Final'}) desde notificado como Listo para Retirar${dl.formattedLimit ? ` (Vence: <strong>${dl.formattedLimit}</strong>)` : ''}.</p>
+          <p class="text-slate-400 mt-1">Conformidad registrada: ${o.conformidadAceptada !== false ? 'Aceptada' : 'Pendiente'}.</p>
+        </div>
+
+        ${signatureSection}
+      `;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    };
+
+    window.closeReceiptModal = function() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    };
+
+    // Notificación por WhatsApp en 1 clic
+    function normalizeWhatsAppPhone(rawPhone) {
+      return String(rawPhone || '').replace(/\D/g, '');
+    }
+
+    window.sendOrderWhatsApp = function(orderId) {
+      const o = ordenesList.find(item => item.id === orderId);
+      if (!o) return;
+      const c = getClientById(o.clienteId);
+      const est = ESTADOS_META[o.estado] || ESTADOS_META.INGRESADO;
+      const esGremio = c.tipo === 'GREMIO';
+      const diasPlazo = o.plazoRetiroDias || getRetiroPolicyDays(c.tipo);
+      const dl = getDeadlineInfo(o);
+      const phone = normalizeWhatsAppPhone(c.telefono);
+
+      const saludo = esGremio
+        ? `Hola colega *${c.nombre}*${c.nombreLocal ? ` (${c.nombreLocal})` : ''}! 👋`
+        : `Hola *${c.nombre}*! 👋`;
+
+      const uniqueWa = normalizeWhatsAppPhone(workshopSettings.whatsappNumber);
+      const workshopLine = uniqueWa
+        ? `📞 *Canal Oficial del Taller:* +${uniqueWa}\n`
+        : '';
+
+      const mensajeExtra = o.estado === 'LISTO_PARA_RETIRAR'
+        ? `\n✅ *¡Tu equipo ya está LISTO PARA RETIRAR!* Te esperamos en el taller.${dl.formattedLimit ? `\n⏳ *Plazo máximo de retiro (${diasPlazo} días):* hasta el *${dl.formattedLimit}*.` : ''}`
+        : `\n📌 *Condición de retiro:* Una vez notificado como listo, disponés de *${diasPlazo} días corridos* para retirarlo.`;
+
+      const text =
+`*GSMPRO ARGENTINA - SERVICIO TÉCNICO* 🔧📱
+${workshopLine}${saludo}
+
+Te informamos el estado de tu orden de reparación:
+• *Orden N°:* #${o.numeroOrden}
+• *Tipo de Cuenta:* ${esGremio ? 'Gremio (Plazo 30 días)' : 'Consumidor Final (Plazo 90 días)'}
+• *Equipo:* ${o.marca} ${o.modelo}
+• *Falla reportada:* ${o.falla}${o.diagnostico ? `\n• *Informe técnico:* ${o.diagnostico}` : ''}
+• *Estado actual:* ${est.emoji} *${est.label.toUpperCase()}*
+
+💰 *Detalle de Presupuesto:*
+• Total: ${formatARS(o.total)}
+• Seña abonada: ${formatARS(o.sena)}
+• *Saldo restante: ${formatARS(o.saldo)}*
+${mensajeExtra}
+
+_Conformidad registrada al ingreso. Muchas gracias por confiar en GSMPRO ARGENTINA SERVICIO TÉCNICO._`;
+
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      attachPwaManifest();
+      bindPatternEvents();
+      bindSignatureCanvas();
+      drawInteractivePattern();
+      applySessionVisibility();
+      initCloud();
+    });
+  </script>
+</body>
+</html>
