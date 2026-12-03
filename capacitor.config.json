@@ -1,0 +1,9 @@
+{
+"appId": "com.gsmproargentina.serviciotecnico",
+"appName": "GSMPRO ARGENTINA SERVICIO TECNICO",
+"webDir": "www",
+"bundledWebRuntime": false,
+"server": {
+"androidScheme": "https"
+}
+}
