@@ -1,0 +1,10 @@
+{
+"name": "GSMPRO ARGENTINA SERVICIO TECNICO",
+"short_name": "GSMPRO ARG",
+"start_url": "./index.html",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#090d16",
+"theme_color": "#0f172a",
+"description": "Aplicacion de servicio tecnico para clientes Gremio y Consumidor Final con notificacion por WhatsApp."
+}
